@@ -58,10 +58,10 @@ export const CervantLanding = (): JSX.Element => {
    const categoryCards = [
     {
       id: 1,
-      image: "/logo-02-1-2.png",
-      label: "Arturos - Fast Food",
-      imageClass: "w-[140px] h-[140px] top-5 left-5",
-      link: "https://wa.me/584142856857",
+      image: "/LOGO_NUEVO_ZONA_TECH-fondo-transparente.png",
+      label: "ZonaTech - Tecnología",
+      imageClass: "w-[160px] h-[160px] top-[10px] left-[10px]",
+      link: "https://wa.me/584220161436",
     },
     {
       id: 2,
@@ -112,6 +112,13 @@ export const CervantLanding = (): JSX.Element => {
       imageClass: "w-[260px] h-[180px] top-[0px] left-[5px]",
       link: "https://wa.me/584222024000",
     },
+    {
+      id: 9,
+      image: "/logo-clinica-el-avila.png",
+      label: "Clínica El Ávila - Salud",
+      imageClass: "w-[160px] h-[100px] top-[40px] left-[10px]",
+      link: "https://wa.me/584228001694",
+    },
   ];
 
  return (
@@ -148,7 +155,7 @@ export const CervantLanding = (): JSX.Element => {
           <img
             className="md:w-[683px] md:h-[422px] object-cover"
             alt="Test"
-            src="/test3-1.png"
+            src="/conversaciones.png"
           />
         </div>
         {/* Your Clients Section */}
@@ -167,30 +174,38 @@ export const CervantLanding = (): JSX.Element => {
         </div>
 
         {/* Category Cards */}
-        <div className="flex flex-col items-center mt-12 md:mt-24">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center max-w-6xl mx-auto">
-            {categoryCards.map((card, index) => (
-              <a
-                key={card.id}
-                href={card.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center cursor-pointer transition-transform hover:scale-105"
-              >
-                <div className="w-[180px] h-[180px] rounded-[25px] [background:linear-gradient(0deg,rgba(255,255,255,1)_23%,rgba(255,228,150,0.35)_100%)]
-                border-0 shadow-none relative flex items-center justify-center">
-                  <img
-                    className={`absolute object-cover ${card.imageClass}`}
-                    alt={`Category ${index + 1}`}
-                    src={card.image}
-                  />
+        <div className="flex flex-col items-center gap-8 mt-12 md:mt-24 px-4">
+          {[categoryCards.slice(0, 4), categoryCards.slice(4)].map(
+            (row, rowIndex) =>
+              row.length > 0 && (
+                <div
+                  key={rowIndex}
+                  className="flex flex-wrap justify-center gap-8 w-full max-w-6xl"
+                >
+                  {row.map((card) => (
+                    <a
+                      key={card.id}
+                      href={card.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col items-center cursor-pointer transition-transform hover:scale-105"
+                    >
+                      <div className="w-[180px] h-[180px] rounded-[25px] [background:linear-gradient(0deg,rgba(255,255,255,1)_23%,rgba(255,228,150,0.35)_100%)]
+                      border-0 shadow-none relative flex items-center justify-center">
+                        <img
+                          className={`absolute object-contain ${card.imageClass}`}
+                          alt={card.label}
+                          src={card.image}
+                        />
+                      </div>
+                      <div className="mt-4 text-center font-bold text-lg max-w-[180px]">
+                        {card.label}
+                      </div>
+                    </a>
+                  ))}
                 </div>
-                <div className="mt-4 text-center font-bold text-lg">
-                  {card.label}
-                </div>
-              </a>
-            ))}
-          </div>
+              )
+          )}
         </div>
 
         {/* Benefits Section */}

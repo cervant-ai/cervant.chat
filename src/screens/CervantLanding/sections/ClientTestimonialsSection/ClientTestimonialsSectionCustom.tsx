@@ -22,7 +22,7 @@ export const ClientTestimonialsSectionCustom = (): JSX.Element => {
               <img
                 className="w-full max-w-[584px] h-auto mx-auto object-cover"
                 alt="Test"
-                src="/test2-1.png"
+                src="/dashboard.png"
               />
             </div>
           </div>

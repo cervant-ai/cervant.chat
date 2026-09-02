@@ -50,7 +50,7 @@ export const IntegrationsSection = (): JSX.Element => {
           <img
             className="w-full max-w-[570px] h-auto object-cover"
             alt="Cervant platform interface"
-            src="/test1-1.png"
+            src="/conversaciones.png"
           />
         </div>
       </div>

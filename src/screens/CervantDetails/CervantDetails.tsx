@@ -37,7 +37,7 @@ export const CervantDetails = (): JSX.Element => {
           <p className="text-xl text-center max-w-4xl mb-6 font-normal text-zinc-700">
             Tus clientes escriben por <b>WhatsApp, Instagram o Telegram</b>. Tu equipo responde desde un único panel inteligente. Cervant unifica todos los canales, prioriza cada mensaje y entrega a cada agente el contexto completo.
           </p>
-          <img src="/1-cervant-cervant-como-funciona.png" alt="¿Cómo funciona Cervant?" className="w-full max-w-4xl rounded-xl border-0 shadow-none mb-2" />
+          <img src="/conversaciones.png" alt="¿Cómo funciona Cervant?" className="w-full max-w-4xl rounded-xl border-0 shadow-none mb-2" />
         </div>
       </section>
 

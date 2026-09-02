@@ -13,7 +13,7 @@ export const CallToActionSection = (): JSX.Element => {
             <img
               className="w-full h-auto object-contain max-h-80 -translate-y-[45px] z-10 relative"
               alt="Cervant service illustration"
-              src="/test5-1.png"
+              src="/inicio-sesion.png"
             />
           </div>
 
