@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export const FooterSection = (): JSX.Element => {
   return (
     <footer className="flex flex-col items-center justify-center py-8 text-center px-8">
@@ -12,6 +14,10 @@ export const FooterSection = (): JSX.Element => {
         <span className="font-semibold text-zinc-900">Cervant</span>
         <span className="font-light text-black">.</span>
       </p>
+
+      <Link to="/privacy" className="mt-4 text-black underline">
+        Política de privacidad
+      </Link>
 
       <div className="mt-4 w-[51px] h-[51px] flex items-center justify-center">
         <img
