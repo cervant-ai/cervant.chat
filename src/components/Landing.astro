@@ -1,0 +1,29 @@
+---
+import AgentCards from './AgentCards.astro'
+import ClientStrip from './ClientStrip.astro'
+import Faq from './Faq.astro'
+import FinalCta from './FinalCta.astro'
+import Hero from './Hero.astro'
+import Industries from './Industries.astro'
+import Integrations from './Integrations.astro'
+import Steps from './Steps.astro'
+import Tour from './Tour.astro'
+import type { Lang } from '@/i18n'
+import Base from '@/layouts/Base.astro'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+---
+
+<Base lang={lang} path="/">
+  <Hero lang={lang} />
+  <ClientStrip lang={lang} />
+  <AgentCards lang={lang} />
+  <Tour lang={lang} />
+  <Integrations lang={lang} />
+  <Steps lang={lang} />
+  <Industries lang={lang} />
+  <Faq lang={lang} />
+  <FinalCta lang={lang} />
+</Base>

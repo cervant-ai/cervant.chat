@@ -1,0 +1,84 @@
+---
+import { localPath, useText, type Lang } from '@/i18n'
+import Base from '@/layouts/Base.astro'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { contact: t } = useText(lang)
+// The EmailJS template reads these names; it receives the last name as "company"
+const fields = [
+  { name: 'name', label: t.name, type: 'text', autocomplete: 'given-name', required: true, half: true },
+  { name: 'company', label: t.lastName, type: 'text', autocomplete: 'family-name', required: true, half: true },
+  { name: 'email', label: t.email, type: 'email', autocomplete: 'email', required: true, half: false },
+  { name: 'phone', label: t.phone, type: 'tel', autocomplete: 'tel', required: false, half: false },
+] as const
+---
+
+<Base lang={lang} path="/contact" title={t.title} description={t.text}>
+  <section class="wrap max-w-xl py-14 md:py-20">
+    <div id="contact-start">
+      <h1 class="heading">{t.title}</h1>
+      <p class="lead mt-4">{t.text}</p>
+      <form id="contact-form" class="mt-10 grid gap-5 sm:grid-cols-2" data-sending={t.sending} data-submit={t.submit}>
+        {
+          fields.map(({ name, label, half, ...input }) => (
+            <label class:list={['grid gap-2 text-[15px] font-medium', !half && 'sm:col-span-2']}>
+              {label}
+              <input
+                name={name}
+                {...input}
+                class="h-12 min-w-0 rounded-xl border border-zinc-300 bg-white px-4 text-base font-normal focus:border-ink focus:outline-2 focus:outline-offset-0 focus:outline-honey"
+              />
+            </label>
+          ))
+        }
+        <button type="submit" class="btn-dark h-12 disabled:opacity-60 sm:col-span-2">{t.submit}</button>
+        <p id="contact-error" role="alert" class="text-red-700 empty:hidden sm:col-span-2" data-message={t.error}></p>
+      </form>
+    </div>
+    <div id="contact-success" hidden tabindex="-1" class="py-10 outline-none">
+      <h1 class="heading">{t.successTitle}</h1>
+      <p class="lead mt-4">{t.success}</p>
+      <a href={localPath(lang)} class="btn-dark mt-8">{t.home}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const EMAILJS_URL = 'https://api.emailjs.com/api/v1.0/email/send-form'
+  // Public by design: EmailJS identifies browser senders with these
+  const EMAILJS_IDS = {
+    service_id: 'service_xh3o8bk',
+    template_id: 'template_47heq1e',
+    user_id: 'm8MNUBhbf_j0bBZAa',
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!
+  const button = form.querySelector('button')!
+  const error = document.querySelector<HTMLElement>('#contact-error')!
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const body = new FormData(form)
+    Object.entries(EMAILJS_IDS).forEach(([key, value]) => body.append(key, value))
+    error.textContent = ''
+    button.disabled = true
+    button.textContent = form.dataset.sending!
+    try {
+      const response = await fetch(EMAILJS_URL, { method: 'POST', body })
+      if (!response.ok) throw new Error(await response.text())
+      document.querySelector<HTMLElement>('#contact-start')!.hidden = true
+      const success = document.querySelector<HTMLElement>('#contact-success')!
+      success.hidden = false
+      success.focus()
+      scrollTo(0, 0)
+    } catch (reason) {
+      console.error(reason)
+      error.textContent = error.dataset.message!
+    } finally {
+      button.disabled = false
+      button.textContent = form.dataset.submit!
+    }
+  })
+</script>

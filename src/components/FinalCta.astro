@@ -1,0 +1,16 @@
+---
+import { localPath, useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { cta, nav } = useText(lang)
+---
+
+<section class="wrap pb-16 md:pb-24">
+  <div class="relative overflow-hidden rounded-[28px] bg-honey px-6 py-16 text-center md:py-24">
+    <h2 class="heading mx-auto max-w-3xl md:text-6xl">{cta.title}</h2>
+    <p class="mt-5 text-lg text-zinc-700">{cta.text}</p>
+    <a href={localPath(lang, '/contact')} class="btn-dark mt-8">{nav.demo}</a>
+  </div>
+</section>
