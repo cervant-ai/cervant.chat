@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets'
+import ActionChip from './ActionChip.astro'
+import Bubble from './Bubble.astro'
+import ChatHeader from './ChatHeader.astro'
+import Icon from './Icon.astro'
+import mug from '@/assets/mug.png'
+import { useText, type Lang } from '@/i18n'
+import { visibleAt } from '@/scripts/scene'
+
+/* A sale inside the chat: the customer asks, the agent creates the order and sends a payment button, the customer pays and the agent confirms. */
+type Props = { lang: Lang }
+
+const text = useText(Astro.props.lang)
+const { actions: t } = text.agent
+// 0 request · 1 creating the order · 2 order created and payment button · 3 cursor on it · 4 checkout opens · 5 cursor on "pay"
+// 6 processing · 7 paid · 8 back in the chat, payment registered · 9 confirmation
+const STEPS = [1400, 1400, 2000, 1100, 1000, 1000, 1200, 1100, 1100, 4000]
+const POSTER = 9
+const at = (from: number, to?: number) => visibleAt(POSTER, from, to)
+const cursor = 'absolute top-1/2 left-1/2 size-6 fill-black stroke-white drop-shadow'
+---
+
+<div
+  class="relative h-[440px] overflow-hidden rounded-3xl border border-line bg-soft text-sm select-none"
+  data-scene={STEPS.join()}
+  data-poster={POSTER}
+  aria-hidden="true"
+>
+  <div class="absolute inset-x-5 top-5 -bottom-px mx-auto max-w-[400px] overflow-hidden rounded-t-2xl border border-line bg-white shadow-md">
+    <ChatHeader channel="whatsapp" name="Eleonora Russo" contact="+58 414 000 0000" status={text.scene.ai} />
+    <div class="flex flex-col gap-2 p-4">
+      <Bubble from="client">{t.ask}</Bubble>
+      <div class="grid justify-items-end *:[grid-area:1/1]">
+        <ActionChip icon="woocommerce" isDone={false} {...at(1, 1)}>{t.ordering}</ActionChip>
+        <ActionChip icon="woocommerce" data-still {...at(2)}>{t.ordered}</ActionChip>
+      </div>
+      <div class="flex max-w-[85%] flex-col gap-1.5 self-end *:max-w-none" {...at(2)}>
+        <Bubble from="bot">{t.offer}</Bubble>
+        <span class="relative flex h-9 items-center justify-center gap-2 rounded-lg border border-[#dedede] bg-[#f4f4f5] font-semibold text-black">
+          <Icon name="card" class="size-4" />{t.pay}
+          <svg viewBox="0 0 24 24" class={cursor} data-cursor {...at(3, 3)}><path d="M5 3l14 8-6.5 1.5L9 19z" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+        </span>
+      </div>
+      <ActionChip icon="spidi" iconClass="h-3 w-auto" {...at(8)}>{t.paid}</ActionChip>
+      <Bubble from="bot" {...at(9)}>{t.reply}</Bubble>
+    </div>
+
+    <div class="absolute inset-0 bg-black/30" data-still {...at(4, 7)}></div>
+    <div class="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-5" data-sheet {...at(4, 7)}>
+      <div class="flex items-center gap-3">
+        <Image src={mug} alt="" width={56} height={56} fit="cover" densities={[1, 2, 3]} class="size-14 rounded-lg" />
+        <div class="flex-1 leading-snug">
+          <div class="font-semibold">{t.product}</div>
+          <div class="text-body">$18.00</div>
+        </div>
+        <img src="/integrations/spidi.svg" alt="" width="47" height="20" class="h-5 w-auto" />
+      </div>
+      <div class="mt-4 flex h-11 items-center gap-2.5 rounded-lg border border-line px-3">
+        <Icon name="card" class="size-4 text-body" />•••• 4242<span class="ml-auto text-body">12/28</span>
+      </div>
+      <div class="relative mt-3 grid h-11 place-items-center rounded-lg bg-ink font-semibold text-white *:[grid-area:1/1]">
+        <span data-still {...at(4, 5)}>{t.pay}</span>
+        <span class="typing flex gap-1" data-still {...at(6, 6)}><i /><i /><i /></span>
+        <span class="absolute inset-0 flex items-center justify-center gap-2 rounded-lg bg-emerald-700" data-still {...at(7, 7)}>
+          <Icon name="check" class="size-4" />{t.success}
+        </span>
+        <svg viewBox="0 0 24 24" class={cursor} data-cursor {...at(5, 5)}><path d="M5 3l14 8-6.5 1.5L9 19z" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+      </div>
+    </div>
+  </div>
+</div>

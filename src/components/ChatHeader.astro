@@ -1,0 +1,17 @@
+---
+import type { ComponentProps } from 'astro/types'
+import PlatformAvatar from './PlatformAvatar.astro'
+
+/* Mirrors the header of a conversation in the admin: platform avatar, contact and who is handling it. */
+type Props = { channel: ComponentProps<typeof PlatformAvatar>['channel']; name: string; contact: string; status: string }
+
+const { channel, name, contact, status } = Astro.props
+---
+
+<div class="flex h-16 shrink-0 items-center gap-3 border-b border-app-line px-4 text-app-text">
+  <PlatformAvatar channel={channel} />
+  <div class="min-w-0">
+    <div class="truncate text-base leading-tight font-semibold">{name}</div>
+    <div class="mt-0.5 text-xs whitespace-nowrap text-app-muted-text">{contact} · {status}</div>
+  </div>
+</div>
