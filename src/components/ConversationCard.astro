@@ -1,0 +1,41 @@
+---
+import PlatformAvatar from './PlatformAvatar.astro'
+import type { ComponentProps } from 'astro/types'
+
+type Props = {
+  name: string
+  channel: ComponentProps<typeof PlatformAvatar>['channel']
+  time: string
+  tag: { label: string; color: string }
+  isActive?: boolean
+  isManual?: boolean
+  /** Shows the "needs reply" tag before the other one. */
+  pending?: string
+  assignee?: string
+  [attribute: string]: unknown
+}
+
+const { name, channel, time, tag, isActive, isManual, pending, assignee, ...attributes } = Astro.props
+---
+
+<div
+  class:list={[
+    'flex h-[68px] items-center gap-3 rounded-lg border px-3 text-app-text',
+    isActive ? 'bg-app-muted shadow-sm' : 'bg-white transition-colors duration-150 group-hover:bg-app-muted/60',
+    isManual ? 'border-tag-green' : isActive ? 'border-app-line' : 'border-app-muted',
+  ]}
+  {...attributes}
+>
+  <PlatformAvatar channel={channel} isManual={isManual} />
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-2">
+      <span class="truncate text-sm font-semibold">{name}</span>
+      <span class="shrink-0 text-xs text-app-muted-text">{time}</span>
+    </div>
+    <div class="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium">
+      {pending && <span class="rounded-sm bg-tag-yellow px-1.5 py-0.5 text-tag-yellow-text">{pending}</span>}
+      <span class:list={['truncate rounded-sm px-1.5 py-0.5', tag.color]}>{tag.label}</span>
+      {assignee && <img src={`/app/${assignee}.svg`} alt="" width="24" height="24" class="ml-auto size-6 rounded-full" />}
+    </div>
+  </div>
+</div>

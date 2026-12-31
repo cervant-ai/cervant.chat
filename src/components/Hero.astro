@@ -1,0 +1,41 @@
+---
+import HeroScene from './HeroScene.astro'
+import Icon from './Icon.astro'
+import { localPath, useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { hero, nav } = useText(lang)
+---
+
+<section class="pt-14 text-center md:pt-20">
+  <div class="wrap">
+  <h1 class="hero-in mx-auto max-w-4xl text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.045em] md:text-7xl">
+    {hero.title}
+  </h1>
+  <p class="hero-in mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-body md:text-xl" style="--delay:.08s;--rise:8px">
+    {hero.text}
+  </p>
+  <div class="hero-in mt-8 flex flex-wrap justify-center gap-3" style="--delay:.14s;--rise:6px">
+    <a href={localPath(lang, '/contact')} class="btn-dark">{nav.demo}</a>
+    <a href="#agente" class="btn-light">{hero.secondary}</a>
+  </div>
+
+    <p class="sr-only">{hero.sceneLabel}</p>
+  </div>
+  <div class="hero-in relative mx-auto mt-12 w-[calc(100%-1.5rem)] max-w-[1240px] rounded-[24px] bg-linear-to-b from-honey to-honey-soft p-2 md:mt-16 md:w-[calc(100%-3rem)] md:rounded-[28px] md:p-6" style="--delay:.2s;--rise:16px">
+    <HeroScene lang={lang} />
+    <button
+      type="button"
+      data-motion-toggle
+      data-pause={hero.pause}
+      data-play={hero.play}
+      aria-label={hero.pause}
+      class="absolute -bottom-12 right-0 grid size-9 place-items-center rounded-full bg-white/90 text-body shadow-sm ring-1 ring-black/5 hover:text-ink "
+    >
+      <Icon name="pause" class="size-4 in-data-paused:hidden" />
+      <Icon name="play" class="hidden size-4 in-data-paused:block" />
+    </button>
+  </div>
+</section>
