@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets'
+import { clients } from '@/data/clients'
+import { useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const t = useText(Astro.props.lang)
+// Eager on purpose: lazy images waiting outside the marquee never load and slide in blank
+---
+
+<section data-loop class="wrap pt-14 pb-6 md:pt-20 md:pb-8">
+  <h2 class="text-center text-[15px] text-body">{t.clients.title}</h2>
+  <div class="mt-8 overflow-hidden mask-x-from-90% mask-x-to-100%">
+    <div class="marquee flex w-max">
+      {
+        [false, true].map((isCopy) => (
+          <ul class="strip flex" aria-hidden={isCopy ? 'true' : undefined}>
+            {clients.map(({ name, logo, scale }) => (
+              <li class="flex h-16 w-40 shrink-0 items-center justify-center">
+                <Image
+                  src={logo}
+                  alt={isCopy ? '' : name}
+                  height={Math.min(160, logo.height)}
+                  loading="eager"
+                  fetchpriority="low"
+                  style={`height:${Math.round(34 * scale)}px`}
+                  class="w-auto max-w-none opacity-70 grayscale"
+                />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>

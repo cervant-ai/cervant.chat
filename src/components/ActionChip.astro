@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro'
+type Props = { icon?: string; iconClass?: string; isDone?: boolean; [attribute: string]: unknown }
+
+const { icon, iconClass = 'size-4', isDone = true, ...attributes } = Astro.props
+---
+
+<div
+  class="flex w-fit items-center gap-2 self-end rounded-full border border-line bg-white py-1.5 pr-2.5 pl-3 text-xs text-body"
+  {...attributes}
+>
+  {icon && <img src={`/integrations/${icon}.svg`} alt="" width="16" height="16" class={iconClass} />}
+  <slot />
+  {
+    isDone ? (
+      <Icon name="check" class="size-3.5 text-emerald-600" />
+    ) : (
+      <span class="typing flex gap-1">
+        <i /><i /><i />
+      </span>
+    )
+  }
+</div>

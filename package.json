@@ -1,34 +1,22 @@
 {
-  "version": "1.0.0",
-  "source": "./index.html",
-  "type": "module",
   "name": "cervant.chat",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
-    "@radix-ui/react-navigation-menu": "^1.2.1",
-    "@radix-ui/react-slot": "^1.1.0",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "2.1.1",
-    "lucide-react": "^0.453.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.8.1",
-    "tailwind-merge": "2.5.4"
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/geist": "^6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.5",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@types/react": "18.2.0",
-    "@types/react-dom": "18.2.0",
-    "@vitejs/plugin-react": "4.3.4",
-    "esbuild": "^0.25.8",
-    "globals": "15.12.0",
-    "tailwindcss": "3.4.16",
-    "vite": "^6.3.5"
-  },
-  "alias": {
-    "@/*": "./src/components/ui/$1"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

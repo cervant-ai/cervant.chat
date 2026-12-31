@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro'
+import { channels, tools } from '@/data/integrations'
+import { localPath, useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { integrations: t } = useText(lang)
+const ROWS = [40, 120, 200, 280]
+const featured = tools.slice(0, 4)
+const curve = (y: number, side: 'in' | 'out') =>
+  side === 'in' ? `M0 ${y} C150 ${y} 150 160 300 160` : `M0 160 C150 160 150 ${y} 300 ${y}`
+const delays = { in: [0, 1.5, 0.7, 2.3], out: [1.9, 0.9, 2.9, 3.4] }
+const node = 'flex h-14 items-center gap-3 rounded-2xl border border-line bg-white px-3 text-[15px] font-medium md:px-4'
+---
+
+<section id="integraciones" class="wrap py-16 md:py-24">
+  <div data-reveal class="mx-auto max-w-2xl text-center">
+    <h2 class="heading">{t.title}</h2>
+    <p class="lead mt-4">{t.text}</p>
+  </div>
+
+  <div data-loop aria-hidden="true" class="mx-auto mt-12 grid h-80 max-w-4xl grid-cols-[auto_1fr_auto_1fr_auto] items-center select-none">
+    <div class="flex h-full flex-col justify-around">
+      {channels.map(({ name, icon }) => (
+        <div class={node}><img src={icon} alt="" width="26" height="26" class="size-6.5" /><span class="hidden md:inline">{name}</span></div>
+      ))}
+      <div class={node}><Icon name="chat" class="size-6.5" /><span class="hidden md:inline">{t.webchat}</span></div>
+    </div>
+    {(['in', 'out'] as const).map((side) => (
+      <>
+        {side === 'out' && (
+          <div class="grid size-20 place-items-center rounded-3xl border border-line bg-white shadow-lg shadow-black/5 md:size-28">
+            <img src="/logo.svg" alt="" width="64" height="64" class="size-11 md:size-16" />
+          </div>
+        )}
+        <svg viewBox="0 0 300 320" preserveAspectRatio="none" class="h-full w-full fill-none">
+          {ROWS.map((y, index) => (
+            <>
+              <path d={curve(y, side)} class="stroke-line" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+              <path d={curve(y, side)} pathLength="100" class="pulse-line stroke-honey-deep" stroke-width="2.5" stroke-linecap="round" style={`--delay:${delays[side][index]}s`} />
+            </>
+          ))}
+        </svg>
+      </>
+    ))}
+    <div class="flex h-full flex-col justify-around">
+      {featured.map(({ name, icon }) => (
+        <div class={node}><img src={icon} alt="" width="26" height="26" class="size-6.5 object-contain" /><span class="hidden md:inline">{name}</span></div>
+      ))}
+    </div>
+  </div>
+
+  <ul class="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    {
+      [...channels, ...tools].map(({ name, icon, wordmark }) => (
+        <li class="flex h-16 items-center gap-3 rounded-2xl bg-soft px-4 text-[15px] font-medium">
+          <img
+            src={icon}
+            alt={wordmark ? name : ''}
+            width="24"
+            height="24"
+            loading="lazy"
+            class:list={[wordmark ? 'h-7 w-20 object-contain object-left' : 'size-6 object-contain']}
+          />
+          {!wordmark && name}
+        </li>
+      ))
+    }
+    <li class="flex h-16 items-center gap-3 rounded-2xl bg-soft px-4 text-[15px] font-medium">
+      <Icon name="code" class="size-6" />{t.api}
+    </li>
+  </ul>
+
+  <div class="mt-10 grid gap-6 text-body md:grid-cols-2 md:gap-14">
+    <!-- Google's OAuth verification requires the homepage to explain why we request Calendar data -->
+    <p class="leading-relaxed">{t.google}</p>
+    <p class="leading-relaxed">
+      {t.custom}{' '}
+      <a href={localPath(lang, '/contact')} class="font-medium whitespace-nowrap text-ink underline underline-offset-4">{t.customLink}</a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,93 @@
+---
+import BotNode from './BotNode.astro'
+import Bubble from './Bubble.astro'
+import { useText, type Lang } from '@/i18n'
+import { visibleAt } from '@/scripts/scene'
+
+/* A question comes in, the agent finds the uploaded source that answers it and replies. */
+type Props = { lang: Lang }
+
+const { knowledge: t } = useText(Astro.props.lang).agent
+// Per source: question, search, answer
+const STEPS = t.sources.flatMap(() => [1300, 1300, 2500])
+const POSTER = 2
+const at = (from: number, to?: number) => visibleAt(POSTER, from, to)
+// Each wire starts at the middle of its source card
+const wires = [11, 37, 63, 89].map((y) => `M0 ${y} C55 ${y} 45 50 100 50`)
+const colors = ['bg-red-600', 'bg-blue-700', 'bg-emerald-700', 'bg-zinc-600']
+---
+
+<div
+  class="dotted rounded-3xl border border-line p-5 text-sm select-none md:px-6 md:py-12 lg:px-8"
+  data-scene={STEPS.join()}
+  data-poster={POSTER}
+  aria-hidden="true"
+>
+  <div class="mx-auto flex max-w-[360px] flex-col items-center md:grid md:max-w-none md:grid-cols-[minmax(0,1.1fr)_minmax(60px,.6fr)_56px_minmax(36px,.35fr)_minmax(0,1.2fr)]">
+    <div class="flex w-full flex-col gap-3">
+      {
+        t.sources.map(({ type, name, detail }, index) => (
+          <div class="relative flex h-[60px] items-center gap-3 rounded-2xl border border-line bg-white px-3 shadow-sm">
+            <span class="absolute -inset-px rounded-2xl bg-honey-soft ring-2 ring-honey-deep" data-still {...at(index * 3 + 1, index * 3 + 2)} />
+            <span class:list={['relative grid h-9 w-10 shrink-0 place-items-center rounded-lg text-[10px] font-bold text-white', colors[index]]}>{type}</span>
+            <span class="relative min-w-0 flex-1 leading-snug">
+              <span class="block truncate font-semibold">{name}</span>
+              <span class="block text-xs text-body">{detail}</span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="relative h-10 w-full md:h-full">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full md:hidden">
+        <path class="wire" d="M50 0 V100"></path>
+        {wires.map((_, index) => <path class="wire wire-on" d="M50 0 V100" data-still {...at(index * 3 + 1, index * 3 + 1)} />)}
+      </svg>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 hidden size-full md:block">
+        {wires.map((d) => <path class="wire" d={d} />)}
+        {wires.map((d, index) => <path class="wire wire-on" d={d} data-still {...at(index * 3 + 1, index * 3 + 2)} />)}
+      </svg>
+    </div>
+
+    <div class="relative z-10">
+      <BotNode />
+      {
+        t.sources.map((_, index) => (
+          <span
+            class="absolute top-1/2 left-full ml-3 -translate-y-1/2 text-xs whitespace-nowrap text-body md:top-full md:left-1/2 md:mt-3 md:ml-0 md:-translate-x-1/2 md:translate-y-0"
+            data-still
+            {...at(index * 3 + 1, index * 3 + 1)}
+          >
+            {t.searching}
+          </span>
+        ))
+      }
+    </div>
+
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="h-8 w-full md:h-10">
+      {
+        [
+          ['md:hidden', 'M50 0 V100'],
+          ['hidden md:block', 'M0 50 H100'],
+        ].map(([visibility, d]) => (
+          <g class={visibility}>
+            <path class="wire" d={d} />
+            {t.sources.map((_, index) => <path class="wire wire-on" d={d} data-still {...at(index * 3 + 2, index * 3 + 2)} />)}
+          </g>
+        ))
+      }
+    </svg>
+
+    <div class="grid w-full rounded-2xl border border-line bg-white p-4 shadow-md">
+      {
+        t.sources.map(({ ask, reply }, index) => (
+          <div class="flex h-[124px] flex-col justify-between [grid-area:1/1]">
+            <Bubble from="client" {...at(index * 3, index * 3 + 2)}>{ask}</Bubble>
+            <Bubble from="bot" {...at(index * 3 + 2, index * 3 + 2)}>{reply}</Bubble>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro'
+import { localPath, LOGIN_URL, useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang; otherPath: string }
+
+const { lang, otherPath } = Astro.props
+const { nav } = useText(lang)
+const home = localPath(lang)
+const otherLang: Lang = lang === 'es' ? 'en' : 'es'
+const links = [
+  { href: `${home}#integraciones`, label: nav.integrations },
+  { href: `${home}#clientes`, label: nav.clients },
+  { href: `${home}#preguntas`, label: nav.faq },
+]
+const linkClass =
+  'rounded-full px-3 py-2 text-[15px] text-zinc-700 transition-colors duration-150 hover:bg-black/5 hover:text-ink'
+---
+
+<header
+  data-header
+  class="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-200 data-scrolled:border-line data-scrolled:bg-paper/85 data-scrolled:backdrop-blur-md"
+>
+  <div class="wrap flex h-16 items-center gap-6">
+    <a href={home} class="flex items-center gap-2 text-lg font-semibold tracking-tight">
+      <img src="/logo.svg" alt="" width="28" height="28" />
+      Cervant
+    </a>
+    <nav class="hidden items-center lg:flex">
+      <div data-product-menu class="relative">
+        <button
+          type="button"
+          aria-expanded="false"
+          aria-controls="product-menu"
+          class:list={[linkClass, 'peer flex items-center gap-1']}
+        >
+          {nav.product}
+          <Icon name="chevron" class="size-4" />
+        </button>
+        <div
+          id="product-menu"
+          class="invisible absolute top-full left-0 w-80 origin-top-left scale-[0.98] pt-2 opacity-0 transition-[opacity,scale,visibility] duration-150 ease-out peer-aria-expanded:visible peer-aria-expanded:scale-100 peer-aria-expanded:opacity-100"
+        >
+          <ul class="rounded-2xl border border-line bg-white p-2 shadow-xl shadow-black/5">
+            {
+              nav.productItems.map(({ href, title, text }) => (
+                <li>
+                  <a href={home + href} class="block rounded-xl px-3 py-2.5 hover:bg-zinc-100">
+                    <span class="block text-[15px] font-medium">{title}</span>
+                    <span class="block text-sm text-body">{text}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      {links.map(({ href, label }) => <a href={href} class={linkClass}>{label}</a>)}
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <a
+        href={localPath(otherLang, otherPath)}
+        hreflang={otherLang}
+        lang={otherLang}
+        aria-label={`${otherLang.toUpperCase()}, ${nav.language}`}
+        class:list={[linkClass, 'uppercase']}>{otherLang}</a
+      >
+      <a href={LOGIN_URL} class:list={[linkClass, 'hidden whitespace-nowrap lg:block']}>{nav.login}</a>
+      <a href={localPath(lang, '/contact')} class="btn-dark ml-2 h-10 px-4">{nav.demo}</a>
+      <button
+        type="button"
+        popovertarget="mobile-menu"
+        aria-label={nav.menu}
+        class="-mr-2 grid size-11 place-items-center lg:hidden"
+      >
+        <Icon name="menu" class="size-6" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-menu"
+  popover
+  class="fixed inset-0 h-dvh w-full max-w-none overflow-y-auto bg-paper px-5 opacity-100 transition-opacity duration-200 starting:opacity-0"
+>
+  <div class="flex h-16 items-center justify-between">
+    <span class="flex items-center gap-2 text-lg font-semibold tracking-tight">
+      <img src="/logo.svg" alt="" width="28" height="28" />Cervant
+    </span>
+    <button
+      type="button"
+      popovertarget="mobile-menu"
+      popovertargetaction="hide"
+      aria-label={nav.close}
+      class="-mr-2 grid size-11 place-items-center"
+    >
+      <Icon name="x" class="size-6" />
+    </button>
+  </div>
+  <nav class="flex flex-col py-4 text-2xl font-medium tracking-tight">
+    {
+      nav.productItems.map(({ href, title }) => (
+        <a href={home + href} class="py-2.5">
+          {title}
+        </a>
+      ))
+    }
+    {
+      links.map(({ href, label }) => (
+        <a href={href} class="py-2.5">
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="grid gap-3 border-t border-line py-6">
+    <a href={localPath(lang, '/contact')} class="btn-dark">{nav.demo}</a>
+    <a href={LOGIN_URL} class="btn-light">{nav.login}</a>
+  </div>
+</div>

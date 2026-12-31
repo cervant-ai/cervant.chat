@@ -1,0 +1,373 @@
+---
+import ActionChip from './ActionChip.astro'
+import Bubble from './Bubble.astro'
+import ConversationCard from './ConversationCard.astro'
+import Icon, { type IconName } from './Icon.astro'
+import PlatformAvatar from './PlatformAvatar.astro'
+import { useText, type Lang } from '@/i18n'
+import { visibleAt } from '@/scripts/scene'
+
+/* Mirrors the admin's conversations page. Check it there before changing the layout here.
+   Every conversation in the list has its own steps. They play in order, or from the one the visitor picks. */
+type Props = { lang: Lang }
+
+const { scene: t } = useText(Astro.props.lang)
+
+type Line = { step: number } & (
+  | { from: 'client' | 'bot' | 'operator'; text: string; time: string; /** Payment button under the bubble. */ pay?: string }
+  /** `step` shows it in progress and the next step shows it done. */
+  | { app: string; doing: string; done: string }
+  | { app: string; appClass?: string; done: string }
+  | { icon: IconName; note: string }
+)
+type Event = { step: number; app: string; appClass?: string; title: string; text: string; /** The label can change at a later step. */ status?: { step: number; label: string; color: string }[] }
+type Chat = {
+  name: string
+  channel: 'whatsapp' | 'instagram' | 'telegram'
+  contact: string
+  phone: string
+  city: string
+  time: string
+  tag: { label: string; color: string }
+  steps: number[]
+  /** Steps where the agent hands over, Andrea takes the chat, types and replies. */
+  handoff?: { escalated: number; cursor: number; taken: number; typing: number; reply: number; text: string }
+  lines: Line[]
+  events: Event[]
+}
+
+const green = 'bg-tag-green text-tag-green-text'
+const yellow = 'bg-tag-yellow text-tag-yellow-text'
+const blue = 'bg-tag-blue text-tag-blue-text'
+const purple = 'bg-tag-purple text-tag-purple-text'
+
+const chats: Chat[] = [
+  {
+    name: 'Neria Sanchez', channel: 'whatsapp', contact: '+58 424 000 0000', phone: '+58 424 000 0000', city: 'Maracaibo', time: '10:42',
+    tag: { label: t.tags.sale, color: green },
+    steps: [1500, 1300, 2400, 1400, 1300, 2500, 1300, 3600],
+    lines: [
+      { step: 0, from: 'client', text: t.neria.messages[0], time: '10:42' },
+      { step: 1, app: 'woocommerce', doing: t.neria.checking, done: 'WooCommerce' },
+      { step: 2, from: 'bot', text: t.neria.messages[1], time: '10:42' },
+      { step: 3, from: 'client', text: t.neria.messages[2], time: '10:43' },
+      { step: 4, app: 'woocommerce', doing: t.neria.ordering, done: t.neria.ordered },
+      { step: 5, from: 'bot', text: t.neria.messages[3], time: '10:43', pay: t.neria.pay },
+      { step: 6, app: 'spidi', appClass: 'h-3 w-auto', done: t.neria.paid },
+      { step: 7, from: 'bot', text: t.neria.messages[4], time: '10:44' },
+    ],
+    events: [
+      { step: 5, app: 'woocommerce', title: t.neria.order, text: t.neria.items, status: [{ step: 5, label: t.status.unpaid, color: yellow }, { step: 6, label: t.status.paid, color: green }] },
+      { step: 6, app: 'spidi', appClass: 'h-3 w-auto', title: t.neria.payment, text: '$36.00' },
+    ],
+  },
+  {
+    name: 'Claudia Morena', channel: 'whatsapp', contact: '+58 412 000 0000', phone: '+58 412 000 0000', city: 'Caracas', time: '10:36',
+    tag: { label: t.tags.booking, color: blue },
+    steps: [1300, 1500, 2200, 1400, 3200],
+    lines: [
+      { step: 0, from: 'client', text: t.claudia[0], time: '10:35' },
+      { step: 1, app: 'google-calendar', doing: t.checking, done: 'Google Calendar' },
+      { step: 2, from: 'bot', text: t.claudia[1], time: '10:35' },
+      { step: 3, from: 'client', text: t.claudia[2], time: '10:36' },
+      { step: 4, app: 'google-calendar', done: t.booked },
+      { step: 4, from: 'bot', text: t.claudia[3], time: '10:36' },
+    ],
+    events: [{ step: 4, app: 'google-calendar', title: t.appointment, text: t.appointmentTime, status: [{ step: 4, label: t.status.confirmed, color: green }] }],
+  },
+  {
+    name: 'Federico Morena', channel: 'instagram', contact: '@federicomorena', phone: '+58 414 000 0000', city: 'Valencia', time: '10:31',
+    tag: { label: t.tags.claim, color: purple },
+    steps: [1900, 1500, 2400, 1300, 700, 1500, 3400],
+    handoff: { escalated: 2, cursor: 3, taken: 4, typing: 5, reply: 6, text: t.federico[2] },
+    lines: [
+      { step: 0, from: 'client', text: t.federico[0], time: '10:31' },
+      { step: 1, app: 'clau', doing: t.claim.creating, done: t.claim.created },
+      { step: 2, from: 'bot', text: t.federico[1], time: '10:31' },
+      { step: 2, icon: 'escalate', note: `${t.escalated} · 10:31` },
+      { step: 4, icon: 'hand', note: `${t.taken} · 10:32` },
+      { step: 6, from: 'operator', text: t.federico[2], time: '10:32' },
+    ],
+    events: [{ step: 2, app: 'clau', appClass: 'h-3.5 w-auto', title: t.claim.title, text: t.claim.text, status: [{ step: 2, label: t.status.open, color: yellow }, { step: 4, label: t.status.inProgress, color: blue }] }],
+  },
+  {
+    name: 'Erika Santana', channel: 'telegram', contact: '@erikasantana', phone: '+58 416 000 0000', city: 'Mérida', time: '10:18',
+    tag: { label: t.tags.order, color: green },
+    steps: [1400, 1500, 2300, 2800],
+    lines: [
+      { step: 0, from: 'client', text: t.erika.messages[0], time: '10:17' },
+      { step: 1, app: 'woocommerce', doing: t.erika.checking, done: 'WooCommerce' },
+      { step: 2, from: 'bot', text: t.erika.messages[1], time: '10:17' },
+      { step: 3, from: 'client', text: t.erika.messages[2], time: '10:18' },
+    ],
+    events: [{ step: 0, app: 'woocommerce', title: t.erika.order, text: t.erika.items, status: [{ step: 0, label: t.status.shipped, color: blue }] }],
+  },
+  {
+    name: 'Eleonora Russo', channel: 'instagram', contact: '@eleonorarusso', phone: '+58 426 000 0000', city: 'Barquisimeto', time: '09:47',
+    tag: { label: t.tags.booking, color: blue },
+    steps: [1700, 1500, 2100, 1300, 3400],
+    lines: [
+      { step: 0, from: 'client', text: t.eleonora.messages[0], time: '09:46' },
+      { step: 1, app: 'google-calendar', doing: t.checking, done: 'Google Calendar' },
+      { step: 2, from: 'bot', text: t.eleonora.messages[1], time: '09:46' },
+      { step: 3, from: 'client', text: t.eleonora.messages[2], time: '09:47' },
+      { step: 4, app: 'google-calendar', done: t.eleonora.moved },
+      { step: 4, from: 'bot', text: t.eleonora.messages[3], time: '09:47' },
+    ],
+    events: [
+      { step: 0, app: 'google-calendar', title: t.eleonora.visit, text: t.eleonora.before, status: [{ step: 0, label: t.status.confirmed, color: green }, { step: 4, label: t.status.moved, color: yellow }] },
+      { step: 4, app: 'google-calendar', title: t.eleonora.visit, text: t.eleonora.after, status: [{ step: 4, label: t.status.confirmed, color: green }] },
+    ],
+  },
+]
+
+// The page renders the end of the first conversation
+const POSTER = chats[0].steps.length - 1
+let nextStart = 0
+const plays = chats.map((chat) => {
+  const start = nextStart
+  const end = start + chat.steps.length - 1
+  nextStart = end + 1
+  return {
+    ...chat,
+    start,
+    end,
+    /** Visible between two steps of this conversation. */
+    at: (from: number, to = chat.steps.length - 1) => visibleAt(POSTER, start + from, start + to),
+    /** Visible from a step of this conversation until the whole scene starts over. */
+    since: (from: number) => visibleAt(POSTER, start + from),
+    pick: { 'data-play-from': start, 'data-play-to': end, 'aria-current': start === 0 ? 'true' : undefined } as const,
+  }
+})
+const handed = plays.find((chat) => chat.handoff)!
+const escalatedAt = handed.start + handed.handoff!.escalated
+const takenAt = handed.start + handed.handoff!.taken
+const count = (from: number, to?: number) => visibleAt(POSTER, from, to)
+
+const rail: IconName[][] = [['home', 'chat', 'fileCheck', 'settings'], ['megaphone', 'link', 'users'], ['instagram']]
+const field = 'flex h-9 items-center gap-2 rounded-md border border-app-line px-2.5 text-app-muted-text'
+const outline = 'flex items-center gap-1.5 border border-app-line bg-white px-4 text-xs font-medium text-app-muted-text'
+const floating = 'rounded-[24px] border border-app-line bg-white shadow-md'
+const stack = 'grid *:[grid-area:1/1]'
+---
+
+<div data-scene={chats.flatMap((chat) => chat.steps).join()} data-poster={POSTER} data-from-start class="text-left text-[13px] text-app-text select-none">
+<div role="group" aria-label={t.pick} class="mb-2 flex gap-1 overflow-x-auto *:grow [scrollbar-width:none] md:hidden">
+  {
+    plays.map(({ name, pick }) => (
+      <button type="button" class="h-9 shrink-0 rounded-full bg-white/60 px-2.5 text-xs font-medium text-body transition-colors duration-150 aria-[current=true]:bg-ink aria-[current=true]:text-white" {...pick}>
+        {t.short[name.split(' ')[0].toLowerCase() as keyof typeof t.short]}
+      </button>
+    ))
+  }
+</div>
+<div class="flex h-[580px] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 shadow-[#7a5a00]/20 ring-black/5 md:h-[610px]">
+  <div aria-hidden="true" class="hidden w-12 shrink-0 flex-col items-center gap-3 border-r border-app-line bg-[#fafafa] py-3 lg:flex">
+    <img src="/app/clinic.svg" alt="" width="32" height="32" class="size-8 rounded-lg border border-app-line" />
+    {
+      rail.map((icons) => (
+        <div class="flex flex-col gap-1">
+          {icons.map((name) => (
+            <span class:list={['grid size-8 place-items-center rounded-md', name === 'chat' ? 'bg-zinc-100 text-[#09090b]' : 'text-[#3f3f46]']}>
+              <Icon name={name} class="size-4" />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+    <img src="/app/andrea.svg" alt="" width="32" height="32" class="mt-auto size-8 rounded-full" />
+  </div>
+
+  <div class="hidden w-[290px] shrink-0 flex-col gap-3 p-3 md:flex">
+    <div aria-hidden="true" class="flex gap-2">
+      <div class={`${field} min-w-0 flex-1`}><Icon name="calendar" class="size-4" /><span class="truncate">{t.dates}</span></div>
+      <div class={`${field} w-9 justify-center`}><Icon name="download" class="size-4 text-app-text" /></div>
+    </div>
+    <div aria-hidden="true" class={field}><Icon name="search" class="size-4" /><span class="truncate">{t.search}</span></div>
+    <div aria-hidden="true" class="flex flex-wrap gap-1 text-xs font-semibold text-app-muted-text *:flex *:gap-1.5 *:rounded-full *:border *:border-app-line *:px-2 *:py-1.5">
+      <span>{t.filters.me}<span class={stack}><span {...count(0, takenAt - 1)}>3</span><span {...count(takenAt)}>4</span></span></span>
+      <span class="!border-app-primary bg-app-primary text-white">{t.filters.ai}<span class={stack}><span {...count(0, escalatedAt - 1)}>12</span><span {...count(escalatedAt)}>11</span></span></span>
+      <span>{t.filters.all}<span>8</span></span>
+      <span>{t.filters.unassigned}<span class={stack}><span {...count(0, escalatedAt - 1)}>1</span><span {...count(escalatedAt, takenAt - 1)}>2</span><span {...count(takenAt)}>1</span></span></span>
+      <span>{t.filters.team}<span>5</span></span>
+    </div>
+    <div role="group" aria-label={t.pick} class="flex flex-col gap-2">
+      {
+        plays.map(({ name, channel, time, tag, handoff, at, since, pick }) => {
+          const card = { name, channel, time, tag }
+          return (
+            <button type="button" aria-label={`${name} ${time} ${tag.label}`} class={`${stack} group rounded-lg text-left transition-transform duration-150 ease-out active:scale-[0.98]`} {...pick}>
+              <ConversationCard {...card} />
+              {handoff && <ConversationCard {...card} isManual assignee="andrea" data-still {...since(handoff.taken)} />}
+              <ConversationCard {...card} isActive data-still {...at(0, handoff && handoff.escalated - 1)} />
+              {handoff && <ConversationCard {...card} isActive isManual pending={t.tags.pending} data-still {...at(handoff.escalated, handoff.taken - 1)} />}
+              {handoff && <ConversationCard {...card} isActive isManual assignee="andrea" data-still {...at(handoff.taken)} />}
+            </button>
+          )
+        })
+      }
+    </div>
+  </div>
+
+  <div aria-hidden="true" class={`${stack} min-w-0 flex-1 md:py-3 md:pr-3`}>
+    {
+      plays.map(({ name, channel, contact, tag, lines, handoff, at }) => (
+        <div class="relative flex min-h-0 min-w-0 flex-col overflow-hidden border-app-line bg-white md:rounded-lg md:border" data-still {...at(0)}>
+          <div class="z-1 flex h-16 shrink-0 items-center gap-3 border-b border-app-line bg-white px-3 md:px-4">
+            <Icon name="back" class="-mr-1 size-5 text-app-muted-text md:hidden" />
+            <span class={stack}>
+              <PlatformAvatar channel={channel} />
+              {handoff && <PlatformAvatar channel={channel} isManual data-still {...at(handoff.escalated)} />}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-base leading-tight font-semibold">{name}</div>
+              <div class="mt-0.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-app-muted-text">
+                <span class="hidden lg:inline">{contact} ·</span>
+<span class={stack}>
+                  {(handoff
+                    ? [
+                        { label: t.ai, shown: at(0, handoff.escalated - 1) },
+                        { label: t.unassigned, shown: at(handoff.escalated, handoff.taken - 1) },
+                        { label: 'Andrea', shown: at(handoff.taken) },
+                      ]
+                    : [{ label: t.ai, shown: at(0) }]
+                  ).map(({ label, shown }) => (
+                    <span class="flex items-center gap-1.5" data-still {...shown}>
+                      {label} · <span class:list={['rounded-sm px-1.5 py-0.5 font-medium', tag.color]}>{tag.label}</span>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            </div>
+            {handoff && (
+              <span class="flex items-center gap-1.5 text-xs font-medium text-app-muted-text max-sm:hidden" data-still {...at(handoff.taken)}>
+                <Icon name="release" class="size-3.5" />{t.release}
+              </span>
+            )}
+            <Icon name="more" class="size-4 text-app-muted-text" />
+          </div>
+          <div class="mb-[76px] min-h-0 flex-1">
+            <div class="relative flex flex-col gap-2 px-3 py-3 transition-[translate] duration-450 ease-out md:px-4" data-follow>
+              <span class="self-center rounded-md border border-app-line px-3 py-1 text-xs font-medium text-app-muted-text shadow-sm">{t.today}</span>
+              {lines.map((line) => {
+                if ('note' in line)
+                  return <span class="flex items-center gap-1.5 self-center py-0.5 text-app-muted-text" {...at(line.step)}><Icon name={line.icon} class="size-4" />{line.note}</span>
+                if ('doing' in line)
+                  return (
+                    <div class={`${stack} justify-items-end`} {...at(line.step)}>
+                      <ActionChip icon={line.app} iconClass={line.app === 'clau' ? 'h-3.5 w-auto' : undefined} isDone={false} data-still {...at(line.step, line.step)}>{line.doing}</ActionChip>
+                      <ActionChip icon={line.app} iconClass={line.app === 'clau' ? 'h-3.5 w-auto' : undefined} data-still {...at(line.step + 1)}>{line.done}</ActionChip>
+                    </div>
+                  )
+                if ('app' in line) return <ActionChip icon={line.app} iconClass={line.appClass} {...at(line.step)}>{line.done}</ActionChip>
+                if (line.pay)
+                  return (
+                    <div class="flex max-w-[85%] flex-col gap-1.5 self-end *:max-w-none" {...at(line.step)}>
+                      <Bubble from={line.from} time={line.time}>{line.text}</Bubble>
+                      <span class="flex h-9 items-center justify-center gap-2 rounded-lg border border-[#dedede] bg-[#f4f4f5] font-semibold text-black"><Icon name="card" class="size-4" />{line.pay}</span>
+                    </div>
+                  )
+                return <Bubble from={line.from} time={line.time} {...at(line.step)}>{line.text}</Bubble>
+              })}
+            </div>
+          </div>
+          <div class={`${stack} absolute inset-x-3 bottom-3 md:inset-x-5`}>
+            <div class={`flex min-h-[54px] items-center gap-3 py-1.5 pr-1.5 pl-4 ${floating}`} data-still {...at(0, handoff && handoff.taken - 1)}>
+              <span class={`${stack} size-4 text-app-muted-text`}>
+                <Icon name="bot" class="size-4" data-still {...at(0, handoff && handoff.escalated - 1)} />
+                {handoff && <Icon name="inbox" class="size-4" data-still {...at(handoff.escalated)} />}
+              </span>
+              <span class={`${stack} flex-1 text-app-muted-text`}>
+                <span data-still {...at(0, handoff && handoff.escalated - 1)}>{t.aiHandling}</span>
+                {handoff && <span data-still {...at(handoff.escalated)}>{t.notAssigned}</span>}
+              </span>
+              <span class="relative flex h-10">
+                <span class={`${outline} rounded-full sm:rounded-r-none`}><Icon name="hand" class="size-3.5" />{t.take}</span>
+                <span class={`${outline} rounded-r-full border-l-0 max-sm:hidden`}><Icon name="userPlus" class="size-3.5" />{t.assign}</span>
+                {handoff && <svg viewBox="0 0 24 24" class="absolute top-5 left-9 size-6 fill-black stroke-white drop-shadow" data-cursor {...at(handoff.cursor, handoff.cursor)}><path d="M5 3l14 8-6.5 1.5L9 19z" stroke-width="1.5" stroke-linejoin="round" /></svg>}
+              </span>
+            </div>
+            {handoff && (
+              <div class={`flex min-h-[54px] items-center gap-1 px-2 py-1.5 ${floating}`} data-still {...at(handoff.taken)}>
+                <span class="grid size-9 shrink-0 place-items-center"><Icon name="plus" class="size-5" /></span>
+                <span class="grid size-9 shrink-0 place-items-center"><Icon name="star" class="size-5" /></span>
+                <span class={`${stack} @container ml-1 min-w-0 flex-1 overflow-hidden text-sm`}>
+                  <span class="text-app-muted-text" data-still {...at(handoff.taken, handoff.typing - 1)}>{t.write}</span>
+                  <span data-still {...at(handoff.typing, handoff.typing)}><span class="type-in" style={`--letters:${handoff.text.length}`}>{handoff.text}</span></span>
+                  <span class="text-app-muted-text" data-still {...at(handoff.reply)}>{t.write}</span>
+                </span>
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-app-primary text-white"><Icon name="send" class="size-[18px]" /></span>
+              </div>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div aria-hidden="true" class="hidden w-[280px] shrink-0 py-3 pr-3 xl:block">
+    <div class="flex h-full flex-col rounded-lg border border-app-line">
+      <div class="flex h-16 shrink-0 items-center gap-3 border-b border-app-line px-3">
+        <div class="grid h-9 flex-1 grid-cols-2 items-center rounded-md bg-app-muted p-1 text-center font-medium text-app-muted-text">
+          <span class="rounded-sm bg-white py-1 text-app-text shadow-sm">{t.info}</span><span>{t.notes}</span>
+        </div>
+        <Icon name="x" class="size-4 text-app-muted-text" />
+      </div>
+      <div class={`${stack} grid-cols-1 p-4`}>
+        {
+          plays.map(({ name, phone, city, handoff, events, at }) => (
+            <div class="flex flex-col gap-4" data-still {...at(0)}>
+              <div class="flex items-start justify-between gap-2 rounded-md border border-app-line p-3">
+                <div>
+                  <div class="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap text-app-muted-text"><Icon name="userCheck" class="size-3.5" />{t.responsible}</div>
+                  {handoff ? (
+                    <Fragment>
+                      <div class="mt-1 font-medium">Andrea Colmenares</div>
+                      <div class="text-xs text-app-muted-text">{t.onEscalation}</div>
+                    </Fragment>
+                  ) : (
+                    <div class="mt-1 text-app-muted-text">{t.unassigned}</div>
+                  )}
+                </div>
+                <span class="rounded-md border border-app-line px-2 py-1 text-xs font-medium">{handoff ? t.edit : t.assign}</span>
+              </div>
+              <dl class="flex flex-col gap-3 [&_dt]:text-xs [&_dt]:text-app-muted-text">
+                <div><dt>{t.name}</dt><dd>{name}</dd></div>
+                <div><dt>{t.phone}</dt><dd>{phone}</dd></div>
+                <div><dt>{t.address}</dt><dd>{city}</dd></div>
+              </dl>
+              <div class="border-t border-app-line pt-4">
+                <div class="font-medium">{t.events}</div>
+                {events.map(({ step, app, appClass = 'size-4', title, text, status }) => (
+                  <div class="mt-3 rounded-md border border-app-line p-3" {...at(step)}>
+                    <div class="flex items-center gap-2 font-medium">
+                      <img src={`/integrations/${app}.svg`} alt="" width="16" height="16" class={appClass} />
+                      {title}
+                    </div>
+                    <div class="mt-1.5 flex min-h-5 items-center justify-between gap-2 text-xs text-app-muted-text">
+                      <span class="truncate">{text}</span>
+                      {status && (
+                        <span class={`${stack} justify-items-end text-[11px] font-medium whitespace-nowrap`}>
+                          {status.map(({ step: from, label, color }, index) => (
+                            <span class:list={['rounded-sm px-1.5 py-0.5', color]} data-still {...at(from, status[index + 1] && status[index + 1].step - 1)}>{label}</span>
+                          ))}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {handoff && (
+                  <Fragment>
+                    <div class="mt-3 flex gap-2" {...at(handoff.escalated)}><Icon name="escalate" class="size-4 text-app-muted-text" />{t.escalated}<span class="ml-auto text-xs text-app-muted-text">10:31</span></div>
+                    <div class="mt-2 flex gap-2" {...at(handoff.taken)}><Icon name="hand" class="size-4 text-app-muted-text" />{t.taken}<span class="ml-auto text-xs text-app-muted-text">10:32</span></div>
+                  </Fragment>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+</div>

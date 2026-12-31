@@ -1,0 +1,19 @@
+---
+/* Same shape and colors as the admin's chat bubbles. */
+type Props = { from: 'client' | 'bot' | 'operator'; time?: string; [attribute: string]: unknown }
+
+const { from, time, ...attributes } = Astro.props
+const styles = {
+  client: 'self-start rounded-bl-sm border-[#dedede] bg-[#f4f4f5] text-black',
+  bot: 'self-end rounded-br-sm border-[#18181b] bg-[#18181b] text-white',
+  operator: 'self-end rounded-br-sm border-[#ffd65c] bg-[#ffdc7a] text-black',
+}
+---
+
+<div
+  class:list={['flex w-fit max-w-[85%] flex-col rounded-lg border px-3.5 py-2 text-left leading-snug', styles[from]]}
+  {...attributes}
+>
+  <slot />
+  {time && <span class:list={['mt-0.5 self-end text-[11px]', from === 'client' ? 'text-[#6b6b70]' : 'opacity-80']}>{time}</span>}
+</div>

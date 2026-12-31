@@ -1,0 +1,120 @@
+---
+import BotNode from './BotNode.astro'
+import Bubble from './Bubble.astro'
+import Icon from './Icon.astro'
+import PlatformAvatar from './PlatformAvatar.astro'
+import { useText, type Lang } from '@/i18n'
+import { visibleAt } from '@/scripts/scene'
+
+/* The bot looks for someone free on the team and passes them the chat with its history. */
+type Props = { lang: Lang }
+
+const { handoff: t } = useText(Astro.props.lang).agent
+// 0 question · 1 bot answers · 2 and 3 busy people · 4 Andrea is free · 5 history travels · 6 Andrea replies
+const STEPS = [1600, 1500, 750, 750, 900, 1100, 4200]
+const POSTER = 6
+const at = (from: number, to?: number) => visibleAt(POSTER, from, to)
+// Andrea sits in the middle on desktop, in line with the bot, and first on mobile, where the wire lands
+const team = [
+  { face: 'marlon', name: 'Marlon Urdaneta', step: 2, wire: 'M0 50 C55 50 45 15 100 15' },
+  { face: 'andrea', name: 'Andrea Colmenares', step: 4, wire: 'M0 50 H100' },
+  { face: 'karina', name: 'Karina De Sousa', step: 3, wire: 'M0 50 C55 50 45 85 100 85' },
+]
+---
+
+<div
+  class="dotted rounded-3xl border border-line p-5 text-sm select-none md:px-6 md:py-12 lg:px-8"
+  data-scene={STEPS.join()}
+  data-poster={POSTER}
+  aria-hidden="true"
+>
+  <div class="mx-auto flex max-w-[360px] flex-col items-center md:grid md:max-w-none md:grid-cols-[minmax(0,1.25fr)_24px_56px_72px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1.3fr)_minmax(36px,.35fr)_56px_minmax(120px,.8fr)_minmax(0,1fr)]">
+    <div class="w-full rounded-2xl border border-line bg-white shadow-md">
+      <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+        <span class="grid">
+          <span class="[grid-area:1/1]"><PlatformAvatar channel="instagram" /></span>
+          <span class="[grid-area:1/1]" data-still {...at(6)}><PlatformAvatar channel="instagram" isManual /></span>
+        </span>
+        <span class="font-semibold whitespace-nowrap">Federico Morena</span>
+        <span class="ml-auto grid justify-items-end text-xs font-medium whitespace-nowrap">
+          <span class="rounded bg-app-muted px-2 py-1 text-app-muted-text [grid-area:1/1]" data-still {...at(0, 5)}>{t.ai}</span>
+          <span class="rounded bg-tag-green px-2 py-1 text-tag-green-text [grid-area:1/1]" data-still {...at(6)}>Andrea</span>
+        </span>
+      </div>
+      <div class="flex flex-col gap-2 p-4">
+        <Bubble from="client">{t.messages[0]}</Bubble>
+        <Bubble from="bot" {...at(1)}>{t.messages[1]}</Bubble>
+        <Bubble from="operator" {...at(6)}>{t.messages[2]}</Bubble>
+      </div>
+    </div>
+
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="h-8 w-full md:h-10">
+      <g class="md:hidden"><path class="wire" d="M50 0 V100"></path><path class="wire wire-on" d="M50 0 V100" data-still {...at(1, 1)}></path></g>
+      <g class="hidden md:block"><path class="wire" d="M0 50 H100"></path><path class="wire wire-on" d="M0 50 H100" data-still {...at(1, 1)}></path></g>
+    </svg>
+
+    <div class="relative z-10">
+      <BotNode />
+      <span
+        class="absolute top-1/2 left-full ml-3 -translate-y-1/2 text-xs whitespace-nowrap text-body md:top-full md:left-1/2 md:mt-3 md:ml-0 md:-translate-x-1/2 md:translate-y-0"
+        data-still
+        {...at(2, 3)}>{t.searching}</span
+      >
+    </div>
+
+    <div class="relative h-14 w-full md:h-[228px]">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full md:hidden">
+        <path class="wire" d="M50 0 V100"></path>
+        <path class="wire wire-on" d="M50 0 V100" data-still {...at(2)}></path>
+      </svg>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 hidden size-full md:block">
+        {team.map(({ wire }) => <path class="wire" d={wire} />)}
+        {team.map(({ wire, step }) => <path class="wire wire-on" d={wire} data-still {...at(step, step === 4 ? 99 : step)} />)}
+      </svg>
+      <div class="packet absolute inset-0 z-20" data-still {...at(5, 5)}>
+        <span class="absolute top-0 left-1/2 flex -translate-1/2 items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs whitespace-nowrap text-white shadow-md md:top-1/2 md:left-0">
+          <Icon name="chat" class="size-3.5" />{t.context}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex w-full flex-col gap-3">
+      {
+        team.map(({ face, name, step }) => {
+          const isAndrea = step === 4
+          return (
+            <div class:list={['relative flex h-[68px] items-center gap-3 rounded-2xl border border-line bg-white px-3.5 shadow-sm', isAndrea && 'max-md:order-first']}>
+              <span
+                class:list={['absolute -inset-px rounded-2xl ring-2', isAndrea ? 'bg-honey-soft ring-honey-deep' : 'ring-[#c4c4cb]']}
+                data-still
+                {...at(step, isAndrea ? 99 : step)}
+              />
+              <img src={`/app/${face}.svg`} alt="" width="38" height="38" class="relative size-[38px] rounded-full" />
+              <span class="relative min-w-0 flex-1">
+                <span class="block truncate font-semibold">{name}</span>
+                <span class="grid text-xs whitespace-nowrap text-body">
+                  <span class="flex items-center gap-1.5 [grid-area:1/1]" data-still {...at(0, isAndrea ? 5 : 99)}>
+                    <i class:list={['size-2 rounded-full', isAndrea ? 'bg-emerald-500' : 'bg-amber-500']} />
+                    {isAndrea ? t.available : t.busy}
+                  </span>
+                  {isAndrea && (
+                    <span class="flex items-center gap-1.5 [grid-area:1/1]" data-still {...at(6)}>
+                      <Icon name="chat" class="size-3" />
+                      {t.context}
+                    </span>
+                  )}
+                </span>
+              </span>
+              {isAndrea && (
+                <span class="absolute -top-2.5 right-3 flex items-center gap-1 rounded-full bg-emerald-700 py-1 pr-2.5 pl-2 text-[11px] font-medium text-white" {...at(6)}>
+                  <Icon name="check" class="size-3" />
+                  {t.assigned}
+                </span>
+              )}
+            </div>
+          )
+        })
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+---
+import ActionScene from './ActionScene.astro'
+import AnswerScene from './AnswerScene.astro'
+import HandoffScene from './HandoffScene.astro'
+import KnowledgeScene from './KnowledgeScene.astro'
+import { useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { agent: t } = useText(lang)
+const [answers, acts, learns, escalates] = t.cards
+---
+
+<section id="agente" class="wrap py-16 md:py-24">
+  <div data-reveal class="max-w-2xl">
+    <h2 class="heading">{t.title}</h2>
+    <p class="lead mt-4">{t.text}</p>
+  </div>
+  <div class="mt-10 grid gap-x-6 gap-y-12 md:mt-14 md:grid-cols-2">
+    <article>
+      <AnswerScene lang={lang} />
+      <h3 class="mt-5 text-xl font-semibold tracking-tight">{answers.title}</h3>
+      <p class="mt-2 max-w-md leading-relaxed text-body">{answers.text}</p>
+    </article>
+    <article>
+      <ActionScene lang={lang} />
+      <h3 class="mt-5 text-xl font-semibold tracking-tight">{acts.title}</h3>
+      <p class="mt-2 max-w-md leading-relaxed text-body">{acts.text}</p>
+    </article>
+    <article class="md:col-span-2">
+      <KnowledgeScene lang={lang} />
+      <h3 class="mt-5 text-xl font-semibold tracking-tight">{learns.title}</h3>
+      <p class="mt-2 max-w-md leading-relaxed text-body">{learns.text}</p>
+    </article>
+    <article class="md:col-span-2">
+      <HandoffScene lang={lang} />
+      <h3 class="mt-5 text-xl font-semibold tracking-tight">{escalates.title}</h3>
+      <p class="mt-2 max-w-md leading-relaxed text-body">{escalates.text}</p>
+    </article>
+  </div>
+</section>

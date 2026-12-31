@@ -1,1 +1,0 @@
-export { CervantLanding } from "./CervantLanding";
