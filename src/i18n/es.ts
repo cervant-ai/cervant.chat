@@ -1,8 +1,9 @@
 export const es = {
   meta: {
-    title: 'Cervant | Agentes de IA para WhatsApp, Instagram y Telegram',
+    title: 'Agentes de IA para WhatsApp, Instagram y Telegram | Cervant',
     description:
-      'Cervant responde, agenda y vende en tus canales de mensajería, y pasa la conversación a tu equipo cuando hace falta una persona.',
+      'Vende, agenda citas y responde a tus clientes por WhatsApp, Instagram y Telegram con un agente de IA que crea pedidos y confirma pagos.',
+    imageAlt: 'Cervant. Ningún mensaje se pierde. Un agente de IA crea un pedido y confirma el pago por WhatsApp.',
   },
   nav: {
     product: 'Producto',

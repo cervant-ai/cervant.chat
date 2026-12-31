@@ -2,9 +2,10 @@ import type { Dictionary } from './es'
 
 export const en: Dictionary = {
   meta: {
-    title: 'Cervant | AI agents for WhatsApp, Instagram and Telegram',
+    title: 'AI agents for WhatsApp, Instagram and Telegram | Cervant',
     description:
-      'Cervant answers, books and sells on your messaging channels, and hands the conversation to your team when a person is needed.',
+      'Sell, book appointments and answer customers on WhatsApp, Instagram and Telegram with an AI agent that creates orders and confirms payments.',
+    imageAlt: 'Cervant. Never miss a message. An AI agent creates an order and confirms the payment on WhatsApp.',
   },
   nav: {
     product: 'Product',

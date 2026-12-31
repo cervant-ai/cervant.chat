@@ -5,7 +5,7 @@ import Base from '@/layouts/Base.astro'
 const t = useText('es')
 ---
 
-<Base lang="es" path="/" title={t.notFound.title}>
+<Base lang="es" path="/" title={t.notFound.title} isHidden>
   <section class="wrap py-24 text-center md:py-36">
     <h1 class="heading">{t.notFound.title}</h1>
     <p class="lead mt-4">{t.notFound.text}</p>
