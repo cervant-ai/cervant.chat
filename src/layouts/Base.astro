@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/geist'
+import '@/styles/global.css'
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import Footer from '@/components/Footer.astro'
+import Header from '@/components/Header.astro'
+import { localPath, useText, type Lang } from '@/i18n'
+
+type Props = {
+  lang: Lang
+  /** Path without the language prefix. */
+  path: string
+  title?: string
+  description?: string
+  /** Set when the page only exists in Spanish. */
+  isSpanishOnly?: boolean
+}
+
+const { lang, path, title, description, isSpanishOnly = false } = Astro.props
+const t = useText(lang)
+const pageTitle = title ? `${title} | Cervant` : t.meta.title
+const pageDescription = description ?? t.meta.description
+const url = (target: Lang) => new URL(localPath(target, path), Astro.site).href
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={url(lang)} />
+    {
+      !isSpanishOnly && (
+        <>
+          <link rel="alternate" hreflang="es" href={url('es')} />
+          <link rel="alternate" hreflang="en" href={url('en')} />
+          <link rel="alternate" hreflang="x-default" href={url('es')} />
+        </>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cervant" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fcfbf8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+  <body>
+    <a href="#contenido" class="btn-dark fixed top-3 left-3 z-50 -translate-y-20 focus:translate-y-0">
+      {t.nav.skip}
+    </a>
+    <Header lang={lang} otherPath={isSpanishOnly ? '/' : path} />
+    <main id="contenido"><slot /></main>
+    <Footer lang={lang} />
+    <script>
+      import '@/scripts/site'
+    </script>
+  </body>
+</html>

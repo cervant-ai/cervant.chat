@@ -1,0 +1,50 @@
+---
+import { localPath, LOGIN_URL, useText, type Lang } from '@/i18n'
+
+type Props = { lang: Lang }
+
+const { lang } = Astro.props
+const { footer, nav } = useText(lang)
+const home = localPath(lang)
+const columns = [
+  { title: nav.product, links: nav.productItems.map(({ href, title }) => ({ href: home + href, label: title })) },
+  {
+    title: footer.company,
+    links: [
+      { href: `${home}#integraciones`, label: nav.integrations },
+      { href: `${home}#clientes`, label: nav.clients },
+      { href: localPath(lang, '/contact'), label: footer.contact },
+      { href: LOGIN_URL, label: nav.login },
+      { href: '/privacy', label: footer.privacy },
+    ],
+  },
+]
+---
+
+<footer class="border-t border-line py-12 md:py-16">
+  <div class="wrap grid gap-10 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
+    <div class="sm:max-md:col-span-2">
+      <a href={home} class="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <img src="/logo.svg" alt="" width="28" height="28" />Cervant
+      </a>
+      <p class="mt-3 max-w-xs text-body">{footer.tagline}</p>
+    </div>
+    {
+      columns.map(({ title, links }) => (
+        <div>
+          <h2 class="font-medium">{title}</h2>
+          <ul class="mt-2">
+            {links.map(({ href, label }) => (
+              <li>
+                <a href={href} class="inline-block py-1.5 text-body transition-colors duration-150 hover:text-ink">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="wrap mt-12 text-sm text-body">© {new Date().getFullYear()} Delfos INC. {footer.rights}</p>
+</footer>
